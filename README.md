@@ -143,14 +143,6 @@ Every mode reduces to one function: *can a reader on schema R decode data writte
 schema W?* `BACKWARD` asks it with R = new and W = old, `FORWARD` with the roles swapped,
 `FULL` asks both, and the transitive modes ask it against every previous version.
 
-| Change | BACKWARD | FORWARD |
-|---|:-:|:-:|
-| add a nullable field, or a field with a default | ✅ | ✅ |
-| add a required field | ❌ | ✅ |
-| remove a required field | ✅ | ❌ |
-| widen a type (`int → long`) | ✅ | ❌ |
-| change a type (`string → int`) | ❌ | ❌ |
-| make a field nullable | ✅ | ❌ |
 
 ## Engineering decisions
 
