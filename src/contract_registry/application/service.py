@@ -81,8 +81,14 @@ class RegistryService:
         return RegisterResult(self.repo.add_version(name, next_version, schema), created=True)
 
     def check(self, name: str, schema: Schema) -> tuple[CompatibilityMode, list[Incompatibility]]:
-        """Dry run of `register`: would this schema be accepted?"""
-        subject = self.subject(name)
+        """Dry run of `register`: would this schema be accepted?
+
+        A subject that does not exist yet is not an error: `register` would create it with
+        this schema as version 1, so the answer is "compatible" under the default mode.
+        """
+        subject = self.repo.get_subject(name)
+        if subject is None:
+            return self.default_mode, []
         history = [(v.version, v.schema) for v in self.repo.versions(name)]
         return subject.compatibility, compatibility.check(schema, history, subject.compatibility)
 

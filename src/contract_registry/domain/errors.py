@@ -1,4 +1,4 @@
-"""Domain errors. The API layer maps each one to an RFC 7807 problem response."""
+"""Domain errors. The API layer maps each one to an RFC 9457 problem response."""
 
 from __future__ import annotations
 

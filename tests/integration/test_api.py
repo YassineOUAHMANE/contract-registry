@@ -90,6 +90,13 @@ class TestLifecycle:
         assert bad.json()["compatible"] is False
         assert client.get("/subjects/orders.created/versions", headers=reader).json() == [1]
 
+    def test_dry_run_for_a_subject_not_registered_yet(
+        self, client: TestClient, reader: dict[str, str]
+    ) -> None:
+        r = client.post("/subjects/new.topic/compatibility", json=ORDERS_V1, headers=reader)
+        assert r.json() == {"compatible": True, "mode": "BACKWARD", "issues": []}
+        assert client.get("/subjects/new.topic", headers=reader).status_code == 404
+
     def test_admin_can_switch_mode(
         self, client: TestClient, writer: dict[str, str], admin: dict[str, str]
     ) -> None:

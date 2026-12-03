@@ -65,6 +65,13 @@ def test_dry_run_check_does_not_register(service: RegistryService) -> None:
     assert len(service.versions("orders")) == 1
 
 
+def test_dry_run_on_a_new_subject_is_compatible(service: RegistryService) -> None:
+    mode, issues = service.check("brand-new", V1)
+    assert (mode, issues) == (CompatibilityMode.BACKWARD, [])
+    with pytest.raises(SubjectNotFoundError):  # the dry run created nothing
+        service.subject("brand-new")
+
+
 def test_mode_none_accepts_anything(service: RegistryService) -> None:
     service.register("orders", V1)
     service.set_compatibility("orders", CompatibilityMode.NONE)
