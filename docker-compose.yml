@@ -1,0 +1,34 @@
+x-registry-env: &registry-env
+  REGISTRY_DATABASE_URL: postgresql+psycopg://registry:registry@db:5432/registry
+  REGISTRY_DEFAULT_COMPATIBILITY: BACKWARD
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: registry
+      POSTGRES_PASSWORD: registry   # local development only
+      POSTGRES_DB: registry
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U registry"]
+      interval: 5s
+      retries: 10
+
+  migrate:
+    build: .
+    image: contract-registry:local
+    command: ["contract-registry", "migrate"]
+    environment: *registry-env
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    image: contract-registry:local
+    environment: *registry-env
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:
