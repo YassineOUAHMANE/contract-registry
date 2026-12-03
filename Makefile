@@ -4,8 +4,11 @@ PY ?= python3
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
 
-install: ## Install the package and dev tools
-	$(PY) -m pip install -e ".[dev]"
+install: ## Install the package and dev tools (versions pinned by constraints.txt)
+	$(PY) -m pip install -c constraints.txt -e ".[dev]"
+
+lock: ## Re-resolve constraints.txt after changing dependencies in pyproject.toml
+	uv pip compile pyproject.toml --extra dev --universal --python-version 3.12 -o constraints.txt
 
 lint: ## Ruff lint + format check
 	ruff check . && ruff format --check .
@@ -32,4 +35,4 @@ down: ## Stop the stack
 clean: ## Remove local DB and caches
 	rm -rf registry.db .pytest_cache .mypy_cache .ruff_cache .coverage coverage.xml
 
-.PHONY: help install lint typecheck test run key up down clean
+.PHONY: help install lock lint typecheck test run key up down clean
