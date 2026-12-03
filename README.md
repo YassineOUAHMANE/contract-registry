@@ -32,7 +32,8 @@ downstream.
   and `NONE`. Each rejection lists every issue: field, kind, the version it conflicts
   with, and how to fix it.
 - **Type promotions** (`int → long → float/double`, `float → double`) and nullability rules.
-- **Dry-run endpoint** for CI (`POST /subjects/{s}/compatibility`).
+- **Dry-run endpoint** for CI (`POST /subjects/{s}/compatibility`). It also answers for a
+  subject that is not registered yet, so the same CI step works for brand-new schemas.
 - **Record validation** against any version, with row-level violations and a strict mode
   for unknown fields. Timestamps must carry a UTC offset.
 - **API keys with scopes** (`read < write < admin`). Only a SHA-256 hash of each key is stored.
@@ -170,7 +171,7 @@ schema W?* `BACKWARD` asks it with R = new and W = old, `FORWARD` with the roles
 
 ```bash
 make lint typecheck    # ruff (incl. bandit rules) + mypy --strict
-make test              # 98 tests, ~98% branch coverage (90% enforced)
+make test              # 101 tests, ~98% branch coverage (90% enforced)
 TEST_POSTGRES_URL=postgresql+psycopg://user@localhost/db make test   # same suite on PostgreSQL
 ```
 
@@ -181,6 +182,9 @@ TEST_POSTGRES_URL=postgresql+psycopg://user@localhost/db make test   # same suit
   parametrized over SQLite and PostgreSQL. CI runs PostgreSQL 16 as a service container.
 - **CI pipeline:** lint and types → tests → Docker build. Version tags (`v*`) publish the
   image to GHCR.
+
+Dependency versions are pinned in `constraints.txt` (used by `make install`, CI and the Docker
+image); `make lock` re-resolves it after a change to `pyproject.toml`.
 
 ## Project layout
 
